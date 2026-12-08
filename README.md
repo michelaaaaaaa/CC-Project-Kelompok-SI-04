@@ -1,7 +1,8 @@
 # AUTORA — Sistem Informasi Sewa Mobil
 
-Aplikasi web manajemen sewa mobil (PHP + MySQL) yang dikemas dan dijalankan menggunakan **Docker**.
-Dibuat untuk **UAP Praktikum Cloud Computing** — S1 Universitas Lampung.
+Aplikasi sewa mobil berbasis PHP dan MySQL untuk UAP Praktikum Cloud Computing, S1 Universitas Lampung. Aplikasi dikemas menggunakan Docker Compose.
+
+> Branch kontribusi ini berisi konfigurasi Docker, dokumentasi, halaman pengelolaan pegawai, dan template admin. Agar aplikasi berjalan lengkap, gabungkan juga modul aplikasi lainnya beserta folder `db/init/` yang berisi skema dan data awal.
 
 ## Anggota Kelompok
 
@@ -12,140 +13,82 @@ Dibuat untuk **UAP Praktikum Cloud Computing** — S1 Universitas Lampung.
 | 3 | Salsabila Yuriska | 2417052025 |
 | 4 | Michela Irena H | 2417052009 |
 
-## Gambaran Aplikasi
+## Isi Kontribusi Ini
 
-**AUTORA** adalah sistem sewa mobil dengan dua sisi pengguna:
+| File | Fungsi |
+|------|--------|
+| `Dockerfile` | Membuat image PHP 8.2 + Apache, memasang ekstensi `mysqli`, dan menyalin `src/` ke web server. |
+| `compose.yaml` | Menjalankan layanan web dan MySQL, mengatur port, jaringan, volume, dan healthcheck database. |
+| `.env.example` | Contoh variabel untuk nama database dan kredensial lokal. Salin menjadi `.env` bila ingin mengubah nilai bawaan. |
+| `.dockerignore` | Menentukan file yang tidak perlu dikirim saat image Docker dibangun. |
+| `.gitignore` | Mencegah file lokal dan konfigurasi rahasia ikut masuk Git. |
+| `src/pegawai_list.php` | Menampilkan daftar pegawai. |
+| `src/pegawai_form.php` | Form tambah atau ubah data pegawai. |
+| `src/pegawai_delete.php` | Menghapus data pegawai. |
+| `src/templates/header.php` | Bagian header bersama untuk halaman admin. |
+| `src/templates/footer.php` | Bagian footer bersama untuk halaman admin. |
 
-- **Pelanggan** — melihat katalog mobil, mendaftar/login, mengajukan sewa online, melihat riwayat sewa, dan mengelola profil.
-- **Pegawai / Admin** — mengelola data mobil (termasuk upload foto), pelanggan, sewa, pembayaran (dengan bukti transfer), pengembalian, dan menyetujui/menolak pengajuan sewa online.
+## Teknologi dan Layanan Docker
 
-Fitur lain: tiga level akun pegawai (Super Admin, Admin, Pegawai), audit pegawai yang memvalidasi pembayaran, dan data contoh siap pakai (120 pelanggan, 50 mobil, 100 transaksi sewa).
+- PHP 8.2 dengan Apache dan ekstensi `mysqli`
+- MySQL 8.0
+- Docker Compose
+- Layanan web tersedia di port `8080` pada komputer lokal
+- Volume `db_data` menyimpan data MySQL, `uploads_data` menyimpan bukti transfer, dan `mobil_photos` menyimpan foto kendaraan
 
-## Teknologi
+## Menjalankan Aplikasi
 
-| Komponen | Teknologi |
-|----------|-----------|
-| Backend | PHP 8.2 (mysqli) + Apache |
-| Database | MySQL 8.0 |
-| Frontend | HTML, CSS, Bootstrap (CDN) |
-| Container | Docker + Docker Compose |
-
-## Arsitektur Docker
-
-```
-Browser ──:8080──> [ web : php:8.2-apache ] ──jaringan autora_net──> [ db : mysql:8.0 ]
-                          │                                                │
-                volume uploads_data + mobil_photos                    volume db_data
-                (bukti transfer + foto mobil)                 (+ db/init: skema & data awal)
-```
-
-| File / Komponen | Fungsi |
-|-----------------|--------|
-| `Dockerfile` | Membangun image web: base `php:8.2-apache`, pasang ekstensi `mysqli`, salin folder `src/` |
-| `compose.yaml` | Menjalankan 2 container (`web` dan `db`), jaringan `autora_net`, 3 volume, dan healthcheck database |
-| `db/init/*.sql` | Skema dan data awal, otomatis dijalankan **sekali** saat database pertama dibuat |
-| `.env.example` | Contoh pengaturan password database (opsional) |
-| Volume `db_data` | Menyimpan data MySQL agar tidak hilang saat container dihapus |
-| Volume `uploads_data` | Menyimpan bukti transfer (di luar folder web, hanya bisa dibuka lewat halaman yang butuh login) |
-| Volume `mobil_photos` | Menyimpan foto mobil yang diupload admin |
-
-## Prasyarat
-
-- Git
-- Docker Desktop (Windows/Mac) atau Docker Engine + Docker Compose (Linux), dalam keadaan **berjalan**
-
-Cek instalasi:
+Pastikan seluruh file proyek sudah digabung, termasuk modul PHP lain di `src/` dan skrip database di `db/init/`. Folder `db/init/` diperlukan oleh `compose.yaml` untuk menginisialisasi database.
 
 ```bash
-docker --version
-docker compose version
-```
-
-## Cara Menjalankan
-
-```bash
-# 1. Clone repository
-git clone https://github.com/Khalishazahwa15/rental_mobil_autora.git
-cd rental_mobil_autora
-
-# 2. (Opsional) ganti password database
+git clone https://github.com/michelaaaaaaa/CC-Project-Kelompok-SI-04.git
+cd CC-Project-Kelompok-SI-04
 cp .env.example .env
-
-# 3. Build image dan jalankan container
 docker compose up -d --build
 ```
 
-Tunggu sekitar 30–60 detik pada saat pertama kali, karena MySQL sedang mengimpor data awal. Cek statusnya:
+Saat pertama kali dijalankan, tunggu MySQL selesai melakukan inisialisasi. Periksa status layanan dengan:
 
 ```bash
-docker compose ps                 # status db harus "healthy"
-docker compose logs -f db         # tunggu "ready for connections" (Ctrl+C untuk keluar)
+docker compose ps
+docker compose logs -f db
 ```
 
-Setelah itu buka **http://localhost:8080** di browser.
+Setelah layanan database siap, buka **http://localhost:8080**.
 
-> Tampilan memakai Bootstrap dari CDN, jadi butuh koneksi internet.
+> Branch kontribusi ini saja belum dapat menjalankan aplikasi secara lengkap karena belum memuat seluruh halaman aplikasi dan folder `db/init/`. Jalankan perintah Docker setelah file-file tersebut tersedia hasil penggabungan proyek.
 
-## Akun untuk Login
-
-**Pegawai / Admin** (login lewat menu login pegawai):
-
-| Username | Password | Role |
-|----------|----------|------|
-| `agus` | `admin123` | Super Admin |
-| `lina` | `admin456` | Admin |
-| `rian` | `admin789` | Pegawai |
-
-**Pelanggan:** buat akun sendiri lewat menu **Daftar** di halaman utama.
-
-## Tahapan Build Image dan Menjalankan Container
-
-1. **Build image web** dari `Dockerfile`:
-   `docker build -t autora-web:1.0 .` (otomatis dilakukan oleh `docker compose up --build`)
-2. **Pull image database** `mysql:8.0` dari Docker Hub (otomatis).
-3. **Buat jaringan dan volume**, lalu jalankan container `db`. Healthcheck menunggu MySQL siap.
-4. **Jalankan container `web`** setelah `db` berstatus *healthy*, dengan port host `8080` → port container `80`.
-5. Akses aplikasi di **http://localhost:8080**.
-
-## Perintah Docker yang Berguna
+## Perintah Docker
 
 ```bash
-docker compose ps                 # lihat status container
-docker compose logs -f web        # lihat log web
-docker compose stop               # hentikan container (data tetap)
-docker compose down               # hapus container (data di volume tetap)
-docker compose down -v            # hapus container + volume (data kembali ke awal)
-docker images                     # daftar image
-docker volume ls                  # daftar volume
-docker compose exec db mysql -uroot -proot_pass autora   # masuk ke database
+docker compose ps                 # status layanan
+
+docker compose logs -f web        # log aplikasi web
+docker compose stop               # hentikan layanan, data volume tetap ada
+docker compose down               # hapus container, data volume tetap ada
+docker compose down -v            # hapus container dan volume database
 ```
 
-## Troubleshooting
+## Struktur File di Branch Ini
 
-| Masalah | Solusi |
-|---------|--------|
-| `docker: command not found` | Docker belum terpasang atau Docker Desktop belum dibuka |
-| Port 8080 sudah dipakai | Ubah `"8080:80"` di `compose.yaml`, misalnya `"8081:80"` |
-| Web error koneksi database di awal | Tunggu sampai db *healthy* (`docker compose ps`), lalu refresh |
-| Data awal tidak masuk / ingin reset | `docker compose down -v` lalu `docker compose up -d --build` |
-| Upload gambar gagal | Pastikan file JPG/PNG/WEBP dan ukuran maksimal 2 MB |
-
-## Struktur Repository
-
-```
+```text
 .
-├── Dockerfile
-├── compose.yaml
-├── .env.example
 ├── .dockerignore
+├── .env.example
 ├── .gitignore
+├── Dockerfile
 ├── README.md
-├── db/
-│   └── init/        # skema + data awal (otomatis dimuat saat database pertama dibuat)
-└── src/             # kode aplikasi PHP, CSS, dan gambar
+├── compose.yaml
+└── src/
+    ├── pegawai_delete.php
+    ├── pegawai_form.php
+    ├── pegawai_list.php
+    └── templates/
+        ├── footer.php
+        └── header.php
 ```
 
 ## Catatan
 
-- Password bawaan di `compose.yaml` dan `.env.example` hanya untuk keperluan tugas.
-- Data database dan upload tersimpan di volume Docker lokal.
+- Jangan commit file `.env` atau kredensial pribadi ke repository.
+- `docker compose down -v` menghapus volume database lokal beserta data di dalamnya.
