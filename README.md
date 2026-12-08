@@ -7,10 +7,10 @@ Dibuat untuk **UAP Praktikum Cloud Computing** — S1 Universitas Lampung.
 
 | No | Nama | NPM |
 |----|------|-----|
-| 1 | _isi nama_ | _isi NPM_ |
-| 2 | _isi nama_ | _isi NPM_ |
-| 3 | _isi nama_ | _isi NPM_ |
-| 4 | _isi nama_ | _isi NPM_ |
+| 1 | Siva Sinaga | 2417052030 |
+| 2 | Khalisha Zahwa N | 2417052020 |
+| 3 | Salsabila Yuriska | 2417052025 |
+| 4 | Michela Irena H | 2417052009 |
 
 ## Gambaran Aplikasi
 
