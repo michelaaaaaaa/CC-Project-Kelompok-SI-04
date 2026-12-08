@@ -1,0 +1,10 @@
+# Environment (berisi password, jangan di-commit)
+.env
+
+# Hasil upload saat dijalankan lokal
+uploads/
+src/uploads/
+
+# File sistem
+.DS_Store
+Thumbs.db

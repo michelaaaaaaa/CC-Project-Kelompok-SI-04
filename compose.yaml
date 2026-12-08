@@ -1,0 +1,56 @@
+# ============================================================
+# compose.yaml - menjalankan 2 container sekaligus: web (PHP+Apache) dan db (MySQL)
+# Jalankan:  docker compose up -d --build
+# ============================================================
+services:
+  web:
+    build: .                      # bangun image dari Dockerfile di folder ini
+    image: autora-web:1.0
+    container_name: autora_web
+    ports:
+      - "8080:80"                 # buka http://localhost:8080
+    environment:
+      DB_HOST: db                 # nama service database = hostname di jaringan Docker
+      DB_NAME: ${DB_NAME:-autora}
+      DB_USER: ${DB_USER:-autora}
+      DB_PASS: ${DB_PASSWORD:-autora_pass}
+      UPLOAD_DIR: /var/www/uploads
+    volumes:
+      - uploads_data:/var/www/uploads   # Bukti transfer (private)
+      - mobil_photos:/var/www/html/uploads/mobil # Foto kendaraan (public, persisten)
+    depends_on:
+      db:
+        condition: service_healthy      # web baru jalan setelah database siap
+    restart: unless-stopped
+    networks:
+      - autora_net
+
+  db:
+    image: mysql:8.0
+    container_name: autora_db
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-root_pass}
+      MYSQL_DATABASE: ${DB_NAME:-autora}
+      MYSQL_USER: ${DB_USER:-autora}
+      MYSQL_PASSWORD: ${DB_PASSWORD:-autora_pass}
+    command: --character-set-server=utf8mb4 --collation-server=utf8mb4_unicode_ci
+    volumes:
+      - db_data:/var/lib/mysql                          # VOLUME 1: data database
+      - ./db/init:/docker-entrypoint-initdb.d:ro        # skema + data awal (hanya jalan saat database pertama dibuat)
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD --silent"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+      start_period: 20s
+    restart: unless-stopped
+    networks:
+      - autora_net
+
+volumes:
+  db_data:
+  uploads_data:
+  mobil_photos:
+
+networks:
+  autora_net:
