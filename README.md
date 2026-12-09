@@ -36,6 +36,39 @@ Aplikasi sewa mobil berbasis PHP dan MySQL untuk UAP Praktikum Cloud Computing, 
 - Layanan web tersedia di port `8080` pada komputer lokal
 - Volume `db_data` menyimpan data MySQL, `uploads_data` menyimpan bukti transfer, dan `mobil_photos` menyimpan foto kendaraan
 
+## Akun Demo
+
+Setelah aplikasi berjalan di **http://localhost:8080**, klik **Masuk**. Halaman login punya dua tab: **Pegawai** (login dengan username) dan **Pengguna** (login dengan email).
+
+### Akun Pegawai
+
+Akun ini dimuat otomatis dari `db/init/02_data_pegawai.sql`.
+
+| Peran | Username | Password |
+|-------|----------|----------|
+| Super Admin | `agus` | `admin123` |
+| Admin | `lina` | `admin456` |
+| Pegawai | `rian` | `admin789` |
+| Pegawai | `siti` | `admin321` |
+| Pegawai | `budi` | `admin654` |
+
+Akun pegawai lain di database berstatus nonaktif dan tidak dapat digunakan untuk login.
+
+### Peran dan Hak Akses
+
+| Peran | Hak akses |
+|-------|-----------|
+| **Super Admin** | Mengelola seluruh akun dan peran pegawai, serta seluruh data operasional. |
+| **Admin** | Mengelola akun pelanggan dan pegawai biasa, serta data operasional. |
+| **Pegawai** | Mengelola operasional: penyewaan, pembayaran, dan pengembalian. |
+| **Pelanggan** | Melihat katalog, mengajukan sewa, melihat riwayat, dan mengelola profil. |
+
+### Akun Pelanggan
+
+Data pelanggan bawaan bersifat historis dan tidak memiliki kredensial login. Untuk mencoba sisi pelanggan, buat akun baru melalui **Masuk → Daftar sekarang**, lalu login menggunakan email dan kata sandi yang didaftarkan.
+
+> Akun di atas hanya untuk keperluan demo dan pengujian lokal.
+
 ## Menjalankan Aplikasi
 
 Pastikan seluruh file proyek sudah digabung, termasuk modul PHP lain di `src/` dan skrip database di `db/init/`. Folder `db/init/` diperlukan oleh `compose.yaml` untuk menginisialisasi database.
